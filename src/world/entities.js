@@ -24,6 +24,10 @@ export class Player {
     // Post-collision penalty
     this.collisionPenalty = 0;
     this.collisionRecover = 10; // speed units per sec
+
+    // Sound callbacks
+    this.onJump = () => {};
+    this.onHit = () => {};
   }
 
   reset() {
@@ -80,6 +84,7 @@ export class Player {
       this.isJumping = true;
       this.yVel = this.jumpVel; // strong upward kick
       this.coyote = 0;
+      this.onJump();
     }
 
     // Update coyote timer
@@ -90,6 +95,7 @@ export class Player {
     // Reduce speed but do not stop; small knock in position for feedback
     this.collisionPenalty = Math.min(30, this.collisionPenalty + 14);
     this.yVel += (Math.random() - 0.5) * 0.6;
+    this.onHit();
   }
 
   stabilize(dt) {
@@ -99,4 +105,3 @@ export class Player {
     }
   }
 }
-

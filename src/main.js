@@ -1,4 +1,5 @@
 import { Game } from './systems/game.js';
+import { Sound } from './systems/sound.js';
 
 const canvas = document.getElementById('game');
 const title = document.getElementById('title-screen');
@@ -6,6 +7,7 @@ const startBtn = document.getElementById('start-btn');
 const calibrating = document.getElementById('calibrating');
 
 let game = null;
+let sound = null;
 
 function resizeCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -20,16 +22,20 @@ function resizeCanvas() {
 }
 
 startBtn.addEventListener('click', async () => {
+  // Init sound on first user interaction
+  sound = new Sound();
+  await sound.init();
+
   // Transition out title
   title.classList.remove('visible');
   setTimeout(() => { title.style.display = 'none'; }, 400);
 
   // Create and start game
-  game = new Game(canvas, calibrating);
+  game = new Game(canvas, calibrating, sound);
   resizeCanvas();
   await game.init(); // handles calibration upon start
   game.run();
-});
+}, { once: true }); // Use { once: true } to prevent multiple clicks
 
 window.addEventListener('resize', resizeCanvas);
 
@@ -38,4 +44,3 @@ window.addEventListener('DOMContentLoaded', () => {
   title.classList.add('visible');
   resizeCanvas();
 });
-

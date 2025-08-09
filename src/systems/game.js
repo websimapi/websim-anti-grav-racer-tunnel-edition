@@ -2,21 +2,27 @@ import { Renderer } from './renderer.js';
 import { Input } from './input.js';
 import { Tunnel } from './tunnel.js';
 import { Player } from '../world/entities.js';
+import { Sound } from './sound.js';
 
 export class Game {
-  constructor(canvas, calibratingEl) {
+  constructor(canvas, calibratingEl, sound) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
     this.renderer = new Renderer(this.ctx);
     this.input = new Input(canvas, calibratingEl);
     this.tunnel = new Tunnel();
     this.player = new Player();
+    this.sound = sound;
 
     this.state = 'loading'; // loading -> running
     this.lastTime = 0;
     this.dtAccum = 0;
     this.fixedDt = 1000 / 120; // 120 Hz simulation for stability
     this.dpr = 1;
+
+    // Pass sound handlers to player
+    this.player.onJump = () => this.sound.play('jump');
+    this.player.onHit = () => this.sound.play('hit');
   }
 
   async init() {
@@ -67,7 +73,7 @@ export class Game {
       if (!obs.checked) {
         obs.checked = true;
         const y = this.player.yNorm;
-        if (y < obs.gapMin || y > obs.gapMax) {
+        if (y < obs.obstacle.gapMin || y > obs.obstacle.gapMax) {
           // On collision, apply speed penalty and minor knock
           this.player.onCollision();
         }
@@ -84,4 +90,3 @@ export class Game {
     this.input.setViewportSize(w, h, dpr);
   }
 }
-
