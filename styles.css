@@ -1,0 +1,90 @@
+:root {
+  color-scheme: dark;
+  --bg: #05060a;
+  --fg: #eaf2ff;
+  --accent: #38d4ff;
+  --accent-2: #9b5cff;
+  --glow: 0 0 24px rgba(56, 212, 255, 0.4);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(1200px 800px at 50% 60%, rgba(56,212,255,0.12), transparent 60%),
+    linear-gradient(180deg, rgba(155,92,255,0.15), transparent 40%),
+    var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 350ms ease;
+}
+.screen.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.title-wrap {
+  text-align: center;
+  max-width: 720px;
+  padding: 24px;
+  border-radius: 16px;
+  backdrop-filter: blur(6px);
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), var(--glow);
+}
+h1 {
+  margin: 0 0 18px;
+  letter-spacing: 0.02em;
+  font-weight: 800;
+  font-size: clamp(28px, 6vw, 56px);
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 24px rgba(56,212,255,0.25);
+}
+.start-btn {
+  font-size: clamp(16px, 2.6vw, 22px);
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: none;
+  color: #071016;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(56,212,255,0.35), 0 0 0 1px rgba(255,255,255,0.08) inset;
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+}
+.start-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.start-btn:active { transform: translateY(0); filter: brightness(0.98); }
+.hint {
+  margin-top: 14px;
+  opacity: 0.85;
+  font-size: 14px;
+}
+
+.calibrating {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.35);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 4px 20px rgba(0,0,0,0.35);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+.hidden { display: none; }
+

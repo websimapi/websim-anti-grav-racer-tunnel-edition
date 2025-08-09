@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Anti-Grav Racer: Tunnel Edition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="title-screen" class="screen visible">
+    <div class="title-wrap">
+      <h1>Anti-Grav Racer: Tunnel Edition</h1>
+      <button id="start-btn" class="start-btn" aria-label="Start Game">Start</button>
+      <p class="hint">Click or tap Start to calibrate. Move your pointer/finger up/down to control vertical position. A strong upward flick jumps. Deeper crouch = faster.</p>
+    </div>
+  </div>
+
+  <canvas id="game" aria-label="Anti-Grav Racer Game Canvas"></canvas>
+
+  <div id="calibrating" class="calibrating hidden">Calibrating… Stand normally</div>
+
+  <script type="module" src="./src/main.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+
