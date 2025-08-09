@@ -25,7 +25,38 @@ export class Input {
     // Interaction state
     this.activePointerId = null;
     this.isPointerActive = false;
+
+    // Device Orientation state
+    this.orientation = {
+      active: false,
+      hasPermission: false,
+      beta: 90, // Tilt front-to-back, initial guess
+      baselineBeta: 90,
+      range: 30, // degrees of tilt for full control range (+/- 15)
+    };
+
     this._bindEvents();
+  }
+
+  async requestOrientationPermission() {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try {
+        const permission = await DeviceOrientationEvent.requestPermission();
+        if (permission === 'granted') {
+          this.orientation.hasPermission = true;
+          return true;
+        }
+      } catch (e) {
+        console.warn('DeviceOrientation permission request failed.', e);
+        this.orientation.hasPermission = false;
+      }
+      return this.orientation.hasPermission;
+    }
+    // For non-iOS 13+ devices, permission is not needed, assume granted if API exists.
+    if (typeof DeviceOrientationEvent !== 'undefined') {
+        this.orientation.hasPermission = true;
+    }
+    return this.orientation.hasPermission;
   }
 
   setViewportSize(w, h, dpr) {
@@ -64,6 +95,12 @@ export class Input {
         this.rawY = this._wheelY;
       }
     }, { passive: false });
+
+    // Device Orientation
+    window.addEventListener('deviceorientation', (e) => {
+        if (!e.beta || !this.orientation.active) return;
+        this.orientation.beta = e.beta;
+    }, true);
   }
 
   _updateFromEvent(e) {
@@ -77,12 +114,20 @@ export class Input {
     // Show calibrating UI
     this.calibratingEl.classList.remove('hidden');
 
+    // Attempt to get orientation permission and activate if successful
+    const orientationOK = await this.requestOrientationPermission();
+    if (orientationOK) {
+        this.orientation.active = true;
+    }
+
     // Collect samples for 900ms to establish baseline "standing" height.
-    const samples = [];
+    const samplesY = [];
+    const samplesBeta = [];
     const start = performance.now();
     const duration = 900;
     let now = start;
     let lastY = this.rawY;
+    let lastBeta = this.orientation.beta;
 
     return new Promise((resolve) => {
       const collect = () => {
@@ -90,14 +135,26 @@ export class Input {
         const t = now - start;
         // Lightly smooth incoming during calibration
         lastY = lastY * 0.8 + this.rawY * 0.2;
-        samples.push(lastY);
+        samplesY.push(lastY);
+
+        if (this.orientation.active) {
+          lastBeta = lastBeta * 0.8 + this.orientation.beta * 0.2;
+          samplesBeta.push(lastBeta);
+        }
+
         if (t < duration) {
           requestAnimationFrame(collect);
         } else {
           // Use the median to resist outliers
-          samples.sort((a, b) => a - b);
-          const mid = samples[Math.floor(samples.length / 2)];
-          this.baseline = mid;
+          samplesY.sort((a, b) => a - b);
+          const midY = samplesY[Math.floor(samplesY.length / 2)];
+          this.baseline = midY;
+
+          if (this.orientation.active && samplesBeta.length > 0) {
+            samplesBeta.sort((a, b) => a - b);
+            this.orientation.baselineBeta = samplesBeta[Math.floor(samplesBeta.length / 2)];
+          }
+
           // Adaptive crouch range based on viewport (min 0.18)
           this.crouchRange = Math.max(0.18, Math.min(0.35, 0.33));
           this.calibratingEl.classList.add('hidden');
@@ -109,6 +166,16 @@ export class Input {
   }
 
   sample(dt) {
+    // If orientation is active and no pointer is down, use tilt controls.
+    if (this.orientation.active && !this.isPointerActive) {
+        const deltaBeta = this.orientation.beta - this.orientation.baselineBeta;
+        const halfRange = this.orientation.range / 2;
+        // Map tilt to a value from -1 (up) to 1 (down)
+        const tiltNorm = Math.max(-1, Math.min(1, deltaBeta / halfRange));
+        // Convert to 0..1 range where down is > 0.5
+        this.rawY = 0.5 + tiltNorm * 0.5;
+    }
+
     // Exponential smoothing for stability
     const smoothedY = this.prevRawY * (1 - this.filter) + this.rawY * this.filter;
     const v = (smoothedY - this.prevRawY) / Math.max(dt, 1e-5); // units per sec normalized
@@ -144,4 +211,3 @@ export class Input {
     };
   }
 }
-

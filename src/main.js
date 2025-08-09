@@ -5,9 +5,16 @@ const canvas = document.getElementById('game');
 const title = document.getElementById('title-screen');
 const startBtn = document.getElementById('start-btn');
 const calibrating = document.getElementById('calibrating');
+const fullscreenPrompt = document.getElementById('fullscreen-prompt');
 
 let game = null;
 let sound = null;
+
+const isMobile = () => /Mobi|Android/i.test(navigator.userAgent);
+
+if (isMobile()) {
+  fullscreenPrompt.classList.remove('hidden');
+}
 
 function resizeCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -22,6 +29,20 @@ function resizeCanvas() {
 }
 
 startBtn.addEventListener('click', async () => {
+  // On mobile, request fullscreen and orientation lock for better experience.
+  if (isMobile()) {
+    try {
+      if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape');
+      }
+    } catch (err) {
+      console.warn("Could not activate fullscreen or lock orientation:", err);
+    }
+  }
+
   // Init sound on first user interaction
   sound = new Sound();
   await sound.init();
